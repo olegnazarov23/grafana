@@ -8,8 +8,9 @@ import { GrafanaTheme2, urlUtil } from '@grafana/data';
 import { Trans, t } from '@grafana/i18n';
 import { config, locationService, logInfo } from '@grafana/runtime';
 import { VizPanel } from '@grafana/scenes';
-import { Alert, Button, ButtonVariant, Drawer, Tooltip, useStyles2 } from '@grafana/ui';
+import { Alert, Button, ButtonVariant, Tooltip, useStyles2 } from '@grafana/ui';
 import { LogMessages } from 'app/features/alerting/unified/Analytics';
+import { AlertRuleDrawerForm } from 'app/features/alerting/unified/components/AlertRuleDrawerForm';
 import { scenesPanelToRuleFormValues } from 'app/features/alerting/unified/utils/rule-form';
 
 import { ButtonFill } from '../../../../../../packages/grafana-ui/src/components/Button/Button';
@@ -117,14 +118,7 @@ export const ScenesNewRuleFromPanelButton = ({
         >
           <Trans i18nKey="dashboard-scene.scenes-new-rule-from-panel-button.new-alert-rule">New alert rule</Trans>
         </Button>
-        {isOpen && (
-          <Drawer
-            title={t('dashboard-scene.scenes-new-rule-from-panel-button.new-alert-rule', 'New alert rule')}
-            onClose={() => setIsOpen(false)}
-          >
-            <Trans i18nKey="alerting.new-rule-from-panel-button.content-coming-soon">Content coming soon...</Trans>
-          </Drawer>
-        )}
+        <AlertRuleDrawerForm isOpen={isOpen} onClose={() => setIsOpen(false)} />
       </>
     );
   }

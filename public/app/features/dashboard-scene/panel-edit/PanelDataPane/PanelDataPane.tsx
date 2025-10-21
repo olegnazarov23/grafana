@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { css } from '@emotion/css';
 import { useBooleanFlagValue } from '@openfeature/react-sdk';
 
@@ -63,9 +64,9 @@ export class PanelDataPane extends SceneObjectBase<PanelDataPaneState> {
       new PanelDataTransformationsTab({ panelRef }),
     ];
 
-    if (shouldShowAlertingTab(panel.state.pluginId)) {
-      tabs.push(new PanelDataAlertingTab({ panelRef }));
-    }
+    // if (shouldShowAlertingTab(panel.state.pluginId)) {
+    tabs.push(new PanelDataAlertingTab({ panelRef }));
+    // }
 
     return new PanelDataPane({
       panelRef,
