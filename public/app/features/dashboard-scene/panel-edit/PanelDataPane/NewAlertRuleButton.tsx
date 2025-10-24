@@ -11,6 +11,7 @@ import { VizPanel } from '@grafana/scenes';
 import { Alert, Button, ButtonVariant, Tooltip, useStyles2 } from '@grafana/ui';
 import { LogMessages } from 'app/features/alerting/unified/Analytics';
 import { AlertRuleDrawerForm } from 'app/features/alerting/unified/components/AlertRuleDrawerForm';
+import type { RuleFormValues } from 'app/features/alerting/unified/types/rule-form';
 import { scenesPanelToRuleFormValues } from 'app/features/alerting/unified/utils/rule-form';
 
 import { ButtonFill } from '../../../../../../packages/grafana-ui/src/components/Button/Button';
@@ -86,10 +87,10 @@ export const ScenesNewRuleFromPanelButton = ({
     );
   }
 
-  const onClick = async () => {
+  const navigateToAlerting = async (currentValues?: RuleFormValues) => {
     logInfo(LogMessages.alertRuleFromPanel);
 
-    const updateToDateFormValues = await scenesPanelToRuleFormValues(panel);
+    const updateToDateFormValues = currentValues ?? (await scenesPanelToRuleFormValues(panel));
 
     const ruleFormUrl = urlUtil.renderUrl('/alerting/new', {
       defaults: JSON.stringify(updateToDateFormValues),
@@ -97,6 +98,14 @@ export const ScenesNewRuleFromPanelButton = ({
     });
 
     locationService.push(ruleFormUrl);
+  };
+
+  const onContinueInAlertingFromDrawer = (values: RuleFormValues) => {
+    void navigateToAlerting(values);
+  };
+
+  const onButtonClick = () => {
+    void navigateToAlerting(undefined);
   };
 
   const shouldUseDrawer = config.featureToggles.createAlertRuleFromPanel;
@@ -121,7 +130,7 @@ export const ScenesNewRuleFromPanelButton = ({
         <AlertRuleDrawerForm
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
-          onContinueInAlerting={onClick}
+          onContinueInAlerting={onContinueInAlertingFromDrawer}
           prefill={formValues ?? undefined}
         />
       </>
@@ -131,7 +140,7 @@ export const ScenesNewRuleFromPanelButton = ({
   return (
     <Button
       icon="bell"
-      onClick={onClick}
+      onClick={onButtonClick}
       className={className}
       variant={variant}
       fill={fill}
