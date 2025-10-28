@@ -4,14 +4,14 @@ import { useLocation } from 'react-router-dom-v5-compat';
 import { css } from '@emotion/css';
 import { useAsync } from 'react-use';
 
-import { GrafanaTheme2, urlUtil } from '@grafana/data';
+import { GrafanaTheme2 } from '@grafana/data';
 import { Trans, t } from '@grafana/i18n';
-import { config, locationService, logInfo } from '@grafana/runtime';
+import { config, logInfo } from '@grafana/runtime';
 import { VizPanel } from '@grafana/scenes';
 import { Alert, Button, ButtonVariant, Tooltip, useStyles2 } from '@grafana/ui';
 import { LogMessages } from 'app/features/alerting/unified/Analytics';
 import { AlertRuleDrawerForm } from 'app/features/alerting/unified/components/AlertRuleDrawerForm';
-import type { RuleFormValues } from 'app/features/alerting/unified/types/rule-form';
+import { createPanelAlertRuleNavigation } from 'app/features/alerting/unified/utils/navigation';
 import { scenesPanelToRuleFormValues } from 'app/features/alerting/unified/utils/rule-form';
 
 import { ButtonFill } from '../../../../../../packages/grafana-ui/src/components/Button/Button';
@@ -87,26 +87,10 @@ export const ScenesNewRuleFromPanelButton = ({
     );
   }
 
-  const navigateToAlerting = async (currentValues?: RuleFormValues) => {
-    logInfo(LogMessages.alertRuleFromPanel);
-
-    const updateToDateFormValues = currentValues ?? (await scenesPanelToRuleFormValues(panel));
-
-    const ruleFormUrl = urlUtil.renderUrl('/alerting/new', {
-      defaults: JSON.stringify(updateToDateFormValues),
-      returnTo: location.pathname + location.search,
-    });
-
-    locationService.push(ruleFormUrl);
-  };
-
-  const onContinueInAlertingFromDrawer = (values: RuleFormValues) => {
-    void navigateToAlerting(values);
-  };
-
-  const onButtonClick = () => {
-    void navigateToAlerting(undefined);
-  };
+  const { onContinueInAlertingFromDrawer, onButtonClick } = createPanelAlertRuleNavigation(
+    () => scenesPanelToRuleFormValues(panel),
+    location
+  );
 
   const shouldUseDrawer = config.featureToggles.createAlertRuleFromPanel;
 
