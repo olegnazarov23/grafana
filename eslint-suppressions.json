@@ -1660,8 +1660,8 @@
       "count": 1
     }
   },
-  "public/app/features/dashboard-scene/pages/PublicDashboardScenePage.test.tsx": {
-    "no-restricted-syntax": {
+  "public/app/features/dashboard-scene/panel-edit/PanelOptionsPane.test.tsx": {
+    "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   },
