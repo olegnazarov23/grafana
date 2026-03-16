@@ -1,7 +1,6 @@
+import { css } from '@emotion/css';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom-v5-compat';
-
-import { css } from '@emotion/css';
 import { useAsync } from 'react-use';
 
 import { GrafanaTheme2 } from '@grafana/data';
