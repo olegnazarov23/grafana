@@ -35,7 +35,9 @@ const defaultProps: AlertRuleDrawerFormProps = {
 };
 
 const renderDrawer = (props: Partial<AlertRuleDrawerFormProps> = {}) => {
-  return render(<AlertRuleDrawerForm {...defaultProps} {...props} />);
+  const user = userEvent.setup();
+  const view = render(<AlertRuleDrawerForm {...defaultProps} {...props} />);
+  return { ...view, user };
 };
 
 describe('AlertRuleDrawerForm', () => {
@@ -63,9 +65,8 @@ describe('AlertRuleDrawerForm', () => {
 
   describe('Cancel button', () => {
     it('should call onClose when Cancel is clicked', async () => {
-      const user = userEvent.setup();
       const onClose = jest.fn();
-      renderDrawer({ onClose });
+      const { user } = renderDrawer({ onClose });
 
       await user.click(screen.getByRole('button', { name: /Cancel/i }));
 
@@ -73,12 +74,11 @@ describe('AlertRuleDrawerForm', () => {
     });
 
     it('should reset form when Cancel is clicked with prefill', async () => {
-      const user = userEvent.setup();
       const onClose = jest.fn();
       const prefill: Partial<RuleFormValues> = {
         name: 'Prefilled Rule Name',
       };
-      const { rerender } = renderDrawer({ onClose, prefill });
+      const { user, rerender } = renderDrawer({ onClose, prefill });
 
       // Verify prefilled value is present
       const nameInput = screen.getByLabelText(/Name/i);
@@ -101,10 +101,9 @@ describe('AlertRuleDrawerForm', () => {
 
   describe('Continue in Alerting button', () => {
     it('should call onContinueInAlerting with current form values', async () => {
-      const user = userEvent.setup();
       const onContinueInAlerting = jest.fn();
       const onClose = jest.fn();
-      renderDrawer({ onContinueInAlerting, onClose });
+      const { user } = renderDrawer({ onContinueInAlerting, onClose });
 
       // Fill in a field
       const nameInput = screen.getByLabelText(/Name/i);
@@ -123,7 +122,6 @@ describe('AlertRuleDrawerForm', () => {
     });
 
     it('should normalize contact points when calling onContinueInAlerting', async () => {
-      const user = userEvent.setup();
       const onContinueInAlerting = jest.fn();
       const onClose = jest.fn();
 
@@ -138,7 +136,7 @@ describe('AlertRuleDrawerForm', () => {
         },
       };
 
-      renderDrawer({ onContinueInAlerting, onClose, prefill });
+      const { user } = renderDrawer({ onContinueInAlerting, onClose, prefill });
 
       // Click Continue in Alerting
       await user.click(screen.getByRole('button', { name: /Continue in Alerting/i }));
@@ -166,10 +164,9 @@ describe('AlertRuleDrawerForm', () => {
     });
 
     it('should close drawer after calling onContinueInAlerting', async () => {
-      const user = userEvent.setup();
       const onContinueInAlerting = jest.fn();
       const onClose = jest.fn();
-      renderDrawer({ onContinueInAlerting, onClose });
+      const { user } = renderDrawer({ onContinueInAlerting, onClose });
 
       // Click Continue in Alerting
       await user.click(screen.getByRole('button', { name: /Continue in Alerting/i }));
@@ -232,7 +229,6 @@ describe('AlertRuleDrawerForm', () => {
 
   describe('Create button and submission', () => {
     it('should close drawer on successful rule creation', async () => {
-      const user = userEvent.setup();
       const onClose = jest.fn();
       const mockResponse: GrafanaGroupUpdatedResponse = {
         message: 'Rule created successfully',
@@ -258,7 +254,7 @@ describe('AlertRuleDrawerForm', () => {
         condition: 'A',
       };
 
-      renderDrawer({ onClose, prefill });
+      const { user } = renderDrawer({ onClose, prefill });
 
       // Click Create
       await user.click(screen.getByRole('button', { name: /Create/i }));
@@ -275,8 +271,7 @@ describe('AlertRuleDrawerForm', () => {
     });
 
     it('should show validation error when form is invalid', async () => {
-      const user = userEvent.setup();
-      renderDrawer();
+      const { user } = renderDrawer();
 
       // Try to submit without filling required fields (name, folder, group are required)
       await user.click(screen.getByRole('button', { name: /Create/i }));

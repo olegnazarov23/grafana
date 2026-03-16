@@ -9,6 +9,7 @@ import { useAppNotification } from 'app/core/copy/appNotification';
 import { getMessageFromError } from 'app/core/utils/errors';
 import { RuleDefinitionSection } from 'app/features/alerting/unified/components/RuleDefinitionSection';
 
+import { logError } from '../Analytics';
 import { isCloudGroupUpdatedResponse, isGrafanaGroupUpdatedResponse } from '../api/alertRuleModel';
 import { useAddRuleToRuleGroup } from '../hooks/ruleGroup/useUpsertRuleFromRuleGroup';
 import { getDefaultFormValues } from '../rule-editor/formDefaults';
@@ -81,7 +82,7 @@ export function AlertRuleDrawerForm({
         );
       } else {
         // Unexpected response type - log for debugging
-        console.error('Unexpected response type from addRuleToRuleGroup:', result);
+        logError(new Error('Unexpected response type from addRuleToRuleGroup'), { result });
         notifyApp.error(
           t('alerting.alert-rule-drawer.error-title', 'Failed to create alert rule'),
           t('alerting.alert-rule-drawer.error-unexpected', 'Received an unexpected response. Please try again.')
@@ -107,7 +108,7 @@ export function AlertRuleDrawerForm({
     >
       <div className={styles.outer}>
         <FormProvider {...methods}>
-          <RuleDefinitionSection type={RuleFormType.grafana} />
+          <RuleDefinitionSection />
           <div className={styles.divider} aria-hidden="true" />
           <RuleConditionSection />
           <div className={styles.divider} aria-hidden="true" />

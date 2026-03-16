@@ -35,8 +35,7 @@ export function setQueryEditorSettings(values: RuleFormValues): RuleFormValues {
     if (!isExpressionQueryInAlert(query)) {
       return false;
     }
-    // Check if the expression has a valid type field
-    // React Hook Form might strip the type field, so we need to check it exists
+    // Some sources (e.g. dashboard panel, API) can yield expression-like queries without a type field
     return 'type' in query.model && query.model.type !== undefined;
   });
 
