@@ -1,11 +1,14 @@
 import { isEmpty, omit } from 'lodash';
 
+import { ReducerID, getNextRefId } from '@grafana/data';
 import { config } from '@grafana/runtime';
+import { EvalFunction } from 'app/features/alerting/state/alertDef';
 import { isExpressionQuery } from 'app/features/expressions/guards';
-import { ExpressionQuery, ExpressionQueryType } from 'app/features/expressions/types';
+import { ExpressionDatasourceUID, ExpressionQuery, ExpressionQueryType } from 'app/features/expressions/types';
 import { isStrictReducer } from 'app/features/expressions/utils/expressionTypes';
 import { AlertDataQuery, AlertQuery } from 'app/types/unified-alerting-dto';
 
+import { SimpleCondition } from '../components/rule-editor/query-and-alert-condition/SimpleCondition';
 import { KVObject, RuleFormValues } from '../types/rule-form';
 import { defaultAnnotations } from '../utils/constants';
 import { isSupportedExternalRulesSourceType } from '../utils/datasource';
@@ -148,6 +151,73 @@ export function areQueriesTransformableToSimpleCondition(
   }
 
   return false;
+}
+
+/**
+ * Creates expression queries (reduce + threshold) from a simple condition configuration.
+ * Shared by the main rule form and the alert rule drawer to keep expression building in one place.
+ */
+export function createSimpleConditionExpressions(
+  simpleCondition: SimpleCondition,
+  dataQueries: AlertQuery[]
+): { queries: AlertQuery[]; condition: string } {
+  if (dataQueries.length === 0) {
+    return { queries: [], condition: '' };
+  }
+
+  const whenField = simpleCondition.whenField ?? ReducerID.last;
+  const lastDataQueryRefId = dataQueries[dataQueries.length - 1].refId;
+
+  const reduceRefId = getNextRefId(dataQueries);
+  const tempQueries = [...dataQueries, { refId: reduceRefId, datasourceUid: '', queryType: '', model: {} }];
+  const thresholdRefId = getNextRefId(tempQueries);
+
+  const reduceExpression: ExpressionQuery = {
+    refId: reduceRefId,
+    type: ExpressionQueryType.reduce,
+    datasource: { uid: ExpressionDatasourceUID, type: ExpressionDatasourceUID },
+    reducer: whenField,
+    expression: lastDataQueryRefId,
+  };
+
+  const thresholdExpression: ExpressionQuery = {
+    refId: thresholdRefId,
+    type: ExpressionQueryType.threshold,
+    datasource: { uid: ExpressionDatasourceUID, type: ExpressionDatasourceUID },
+    conditions: [
+      {
+        type: 'query',
+        evaluator: {
+          params: simpleCondition.evaluator.params,
+          type: simpleCondition.evaluator.type,
+        },
+        operator: { type: 'and' },
+        query: { params: [thresholdRefId] },
+        reducer: { params: [], type: 'last' as const },
+      },
+    ],
+    expression: reduceRefId,
+  };
+
+  const expressionQueries: AlertQuery[] = [
+    {
+      refId: reduceRefId,
+      datasourceUid: ExpressionDatasourceUID,
+      queryType: 'expression',
+      model: reduceExpression,
+    },
+    {
+      refId: thresholdRefId,
+      datasourceUid: ExpressionDatasourceUID,
+      queryType: 'expression',
+      model: thresholdExpression,
+    },
+  ];
+
+  return {
+    queries: [...dataQueries, ...expressionQueries],
+    condition: thresholdRefId,
+  };
 }
 
 export function isExpressionQueryInAlert(

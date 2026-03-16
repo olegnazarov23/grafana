@@ -2,7 +2,7 @@ import { css } from '@emotion/css';
 import { useCallback, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import { GrafanaTheme2, ReducerID, SelectableValue, getNextRefId } from '@grafana/data';
+import { GrafanaTheme2, ReducerID, SelectableValue } from '@grafana/data';
 import { Trans, t } from '@grafana/i18n';
 import {
   Combobox,
@@ -18,100 +18,19 @@ import {
 import { EvalFunction } from 'app/features/alerting/state/alertDef';
 import { ThresholdSelect } from 'app/features/expressions/components/ThresholdSelect';
 import { ToLabel } from 'app/features/expressions/components/ToLabel';
-import {
-  ExpressionDatasourceUID,
-  ExpressionQuery,
-  ExpressionQueryType,
-  reducerTypes,
-  thresholdFunctions,
-} from 'app/features/expressions/types';
+import { ExpressionDatasourceUID, reducerTypes, thresholdFunctions } from 'app/features/expressions/types';
 import { isRangeEvaluator } from 'app/features/expressions/utils/expressionTypes';
-import { AlertQuery } from 'app/types/unified-alerting-dto';
 
+import { createSimpleConditionExpressions } from '../rule-editor/formProcessing';
 import { RuleFormValues } from '../types/rule-form';
 
 import { EvaluationGroupFieldRow } from './rule-editor/EvaluationGroupFieldRow';
-
-export interface SimpleCondition {
-  whenField: string;
-  evaluator: {
-    params: number[];
-    type: EvalFunction;
-  };
-}
+import { SimpleCondition } from './rule-editor/query-and-alert-condition/SimpleCondition';
 
 const DEFAULT_SIMPLE_CONDITION: SimpleCondition = {
   whenField: ReducerID.last,
   evaluator: { params: [0], type: EvalFunction.IsAbove },
 };
-
-/**
- * Creates expression queries (reduce + threshold) from a simple condition configuration.
- * This is used by the simplified alert rule drawer to generate expressions based on
- * user-selected reducer and threshold values.
- */
-export function createSimpleConditionExpressions(
-  simpleCondition: SimpleCondition,
-  dataQueries: AlertQuery[]
-): { queries: AlertQuery[]; condition: string } {
-  if (dataQueries.length === 0) {
-    return { queries: [], condition: '' };
-  }
-
-  const lastDataQueryRefId = dataQueries[dataQueries.length - 1].refId;
-
-  // Calculate stable refIds for expressions
-  const reduceRefId = getNextRefId(dataQueries);
-  const tempQueries = [...dataQueries, { refId: reduceRefId, datasourceUid: '', queryType: '', model: {} }];
-  const thresholdRefId = getNextRefId(tempQueries);
-
-  const reduceExpression: ExpressionQuery = {
-    refId: reduceRefId,
-    type: ExpressionQueryType.reduce,
-    datasource: { uid: ExpressionDatasourceUID, type: ExpressionDatasourceUID },
-    reducer: simpleCondition.whenField,
-    expression: lastDataQueryRefId,
-  };
-
-  const thresholdExpression: ExpressionQuery = {
-    refId: thresholdRefId,
-    type: ExpressionQueryType.threshold,
-    datasource: { uid: ExpressionDatasourceUID, type: ExpressionDatasourceUID },
-    conditions: [
-      {
-        type: 'query',
-        evaluator: {
-          params: simpleCondition.evaluator.params,
-          type: simpleCondition.evaluator.type,
-        },
-        operator: { type: 'and' },
-        query: { params: [thresholdRefId] },
-        reducer: { params: [], type: 'last' as const },
-      },
-    ],
-    expression: reduceRefId,
-  };
-
-  const expressionQueries: AlertQuery[] = [
-    {
-      refId: reduceRefId,
-      datasourceUid: ExpressionDatasourceUID,
-      queryType: 'expression',
-      model: reduceExpression,
-    },
-    {
-      refId: thresholdRefId,
-      datasourceUid: ExpressionDatasourceUID,
-      queryType: 'expression',
-      model: thresholdExpression,
-    },
-  ];
-
-  return {
-    queries: [...dataQueries, ...expressionQueries],
-    condition: thresholdRefId,
-  };
-}
 
 export function RuleConditionSection() {
   const base = useStyles2(getStyles);
