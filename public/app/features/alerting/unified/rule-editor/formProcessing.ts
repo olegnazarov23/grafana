@@ -2,7 +2,6 @@ import { isEmpty, omit } from 'lodash';
 
 import { ReducerID, getNextRefId } from '@grafana/data';
 import { config } from '@grafana/runtime';
-import { EvalFunction } from 'app/features/alerting/state/alertDef';
 import { isExpressionQuery } from 'app/features/expressions/guards';
 import { ExpressionDatasourceUID, ExpressionQuery, ExpressionQueryType } from 'app/features/expressions/types';
 import { isStrictReducer } from 'app/features/expressions/utils/expressionTypes';

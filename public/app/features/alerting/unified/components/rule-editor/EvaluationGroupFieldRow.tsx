@@ -151,7 +151,6 @@ export function EvaluationGroupFieldRow({ enableProvisionedGroups }: { enablePro
         <EvaluationGroupCreationModal
           onCreate={handleEvalGroupCreation}
           onClose={() => setIsCreatingEvaluationGroup(false)}
-          groupfoldersForGrafana={rulerNamespace}
         />
       )}
       {getValues('group') && getValues('evaluateEvery') && (

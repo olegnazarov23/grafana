@@ -26,10 +26,6 @@ import { PanelDataQueriesTab } from './PanelDataQueriesTab';
 import { PanelDataTransformationsTab } from './PanelDataTransformationsTab';
 import { PanelDataPaneTab, PanelEditorInterface, TabId } from './types';
 
-function isTabId(value: string): value is TabId {
-  return Object.values<string>(TabId).includes(value);
-}
-
 function isPanelEditor(obj: object): obj is PanelEditorInterface {
   return 'onToggleQueryEditorVersion' in obj && typeof obj.onToggleQueryEditorVersion === 'function';
 }
